@@ -28,6 +28,7 @@ r:=mux.NewRouter()
 
 	r.HandleFunc("/",homeHandler)
 	r.HandleFunc("/users",usersHandler)
+	r.HandleFunc("/users",getUsers).Methods("GET")
 	// r.HandleFunc("/users/",getUserHandler)
 	r.HandleFunc("/users",createser).Methods("POST")
 	r.HandleFunc("/users/{id}",getUser).Methods("GET")
@@ -79,7 +80,7 @@ func updateUser(w http.ResponseWriter,r *http.Request){
 	params := mux.Vars(r)
 	id, _ := strconv.Atoi(params["id"])
 
-	var updateUser User
+	var updatedUser User
 	if err := json.NewDecoder(r.Body).Decode(&updatedUser);err !=nil {
 		http.Error(w,err.Error(),http.StatusBadRequest)
 		return
@@ -90,7 +91,7 @@ func updateUser(w http.ResponseWriter,r *http.Request){
 			updatedUser.ID=id
 			users[i]=updatedUser
 			w.Header().Set("Content-Type","application/json")
-			json.NewDecoder(w).Encode(updatedUser)
+			json.NewEncoder(w).Encode(updatedUser)
 			return
 		}
 	}
@@ -105,7 +106,7 @@ func deleteUser(w http.ResponseWriter,r *http.Request){
 	for i,user := range users{
 		if user.ID==id{
 			users=append(users[:i],users[i+1:]...)
-			w.WriteHandler(http.StatusNoContent)
+			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 	}

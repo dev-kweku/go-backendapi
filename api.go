@@ -144,6 +144,7 @@ func validateUser(user User)(isValid bool,message string){
 func main(){
 	http.HandleFunc("/users",getUsers)
 	http.HandleFunc("/user",getUserById)
+	http.HandleFunc("/users/create",createUser)
 
 	if err :=http.ListenAndServe(":8080",nil); err!=nil{
 		fmt.Printf("Server error : %v\n",err)
